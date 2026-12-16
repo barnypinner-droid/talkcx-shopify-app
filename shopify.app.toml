@@ -1,0 +1,52 @@
+# TalkCX AI agent for Shopify. `shopify app config link` fills in client_id
+# and the URLs; `shopify app dev` updates the URLs automatically while testing.
+client_id = ""
+name = "TalkCX AI Agent"
+application_url = "https://example.com"
+embedded = true
+
+[access_scopes]
+# read_orders: order status lookups (needs protected customer data approval
+#   for the customer email field before App Store submission).
+# read_products: product answers. read_legal_policies: refund/shipping policies.
+scopes = "read_orders,read_products,read_legal_policies"
+
+[auth]
+redirect_urls = ["https://example.com/auth/callback"]
+
+[app_proxy]
+# Storefront chat: https://<store>/apps/talkcx/chat -> <app>/proxy/chat
+url = "https://example.com/proxy"
+subpath = "talkcx"
+prefix = "apps"
+
+[build]
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app_subscriptions/update" ]
+  uri = "/webhooks/app_subscriptions/update"
+
+  # Mandatory compliance topics for public apps
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/data_request"
+  compliance_topics = ["customers/data_request"]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/redact"
+  compliance_topics = ["customers/redact"]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/shop/redact"
+  compliance_topics = ["shop/redact"]

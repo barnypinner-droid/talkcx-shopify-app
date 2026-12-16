@@ -1,0 +1,31 @@
+{% comment %} TalkCX AI chat (app embed). Talks to /apps/talkcx/chat via the app proxy. {% endcomment %}
+<div id="talkcx-chat-root"
+  data-endpoint="/apps/talkcx/chat"
+  data-title="{{ block.settings.title | escape }}"
+  data-accent="{{ block.settings.accent }}"
+  data-position="{{ block.settings.position }}"
+  data-button-label="{{ block.settings.button_label | escape }}"></div>
+{{ 'talkcx-chat.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'talkcx-chat.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "TalkCX AI chat",
+  "target": "body",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Chat title", "default": "Ask us anything" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Chat with us" },
+    { "type": "color", "id": "accent", "label": "Accent colour", "default": "#111111" },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "options": [
+        { "value": "right", "label": "Bottom right" },
+        { "value": "left", "label": "Bottom left" }
+      ],
+      "default": "right"
+    }
+  ]
+}
+{% endschema %}

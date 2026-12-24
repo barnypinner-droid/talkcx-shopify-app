@@ -14,6 +14,13 @@ import { notifyBarny } from "./notify.server";
 type AdminGraphql = Parameters<typeof getStoreFacts>[0];
 
 export const MCP_SECRET_NAME = "talkcx_shopify_mcp_token";
+
+// PolyAI secret names are unique across the whole account, so each store gets
+// its own name (a repeat name fails with a 500, not a 409).
+export function mcpSecretName(shop: string) {
+  const slug = shop.replace(/\.myshopify\.com$/, "").replace(/[^a-z0-9]/gi, "_").toLowerCase();
+  return `${MCP_SECRET_NAME}_${slug}`;
+}
 export const MCP_HEADER = "X-TalkCX-Token";
 
 export async function getOrCreateShopAgent(shop: string, graphql?: AdminGraphql) {
@@ -106,7 +113,7 @@ export async function provisionShop(shop: string, graphql: AdminGraphql) {
 
     step = "saving the connection secret";
     try {
-      await poly.createSecret(agentId, MCP_SECRET_NAME, row.mcpToken);
+      await poly.createSecret(agentId, mcpSecretName(shop), row.mcpToken);
     } catch (e) {
       // 409 = secret already exists from an earlier attempt.
       if (!(e instanceof poly.PolyApiError && e.status === 409)) throw e;
@@ -137,7 +144,7 @@ export async function provisionShop(shop: string, graphql: AdminGraphql) {
       providerId: "talkcx-shopify",
       url: `${appUrl.replace(/\/$/, "")}/mcp`,
       header: MCP_HEADER,
-      secretName: MCP_SECRET_NAME,
+      secretName: mcpSecretName(shop),
     });
 
     step = "merging the setup branch";

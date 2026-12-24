@@ -1,0 +1,56 @@
+# Render Blueprint for the TalkCX AI Agent Shopify app.
+# Render > New > Blueprint > pick this repo. Secrets marked sync: false are
+# typed into Render's dashboard by hand and never committed.
+services:
+  - type: web
+    name: talkcx-shopify-app
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        value: file:/var/data/prod.sqlite
+      - key: SCOPES
+        value: read_orders,read_products,read_legal_policies,write_app_proxy
+      - key: SHOPIFY_APP_URL
+        sync: false
+      - key: SHOPIFY_API_KEY
+        sync: false
+      - key: SHOPIFY_API_SECRET
+        sync: false
+      - key: POLY_API_KEY
+        sync: false
+      - key: POLY_ACCOUNT_ID
+        value: TalCX-uk
+      - key: POLY_TEMPLATE_AGENT_ID
+        value: AGENT-1211CH4N
+      - key: POLY_AGENTS_API_BASE
+        value: https://api.uk.poly.ai
+      - key: POLY_CHAT_API_BASE
+        value: https://api.uk-1.platform.polyai.app
+      - key: POLY_CHAT_API_KEY
+        sync: false
+      - key: POLY_CHAT_CONNECTOR_TOKEN
+        sync: false
+      - key: CHAT_MODE
+        value: mock
+      - key: BILLING_TEST
+        value: "true"
+      - key: BILLING_CURRENCY
+        value: GBP
+      - key: TRIAL_DAYS
+        value: "14"
+      - key: CRM_HOOK_URL
+        sync: false
+      - key: BOOKING_LINK
+        value: https://calendar.app.google/L8kcdCoEQL7EJN2VA

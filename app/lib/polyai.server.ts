@@ -15,6 +15,19 @@ function apiKey() {
   return key;
 }
 
+// The Chat API uses its own key and a connector token (sent as X-TOKEN),
+// both issued by PolyAI. Falls back to the Agents key if no chat key is set.
+function chatHeaders(connectorToken?: string | null): Record<string, string> {
+  const key = process.env.POLY_CHAT_API_KEY || process.env.POLY_API_KEY;
+  if (!key) throw new Error("POLY_CHAT_API_KEY is not set");
+  const token = connectorToken || process.env.POLY_CHAT_CONNECTOR_TOKEN;
+  return { "X-API-KEY": key, ...(token ? { "X-TOKEN": token } : {}) };
+}
+
+// CHAT_MODE=mock answers storefront chat with canned replies, so the widget
+// and app proxy can be tested before PolyAI issues the chat key.
+export const chatIsMocked = () => process.env.CHAT_MODE === "mock";
+
 export class PolyApiError extends Error {
   constructor(
     message: string,
@@ -35,7 +48,7 @@ async function call<T>(
   const res = await fetch(`${base}${path}`, {
     method,
     headers: {
-      "X-API-KEY": apiKey(),
+      "X-API-KEY": extraHeaders["X-API-KEY"] ?? apiKey(),
       "Content-Type": "application/json",
       Accept: "application/json",
       ...extraHeaders,
@@ -178,22 +191,44 @@ export function publish(agentId: string, environment: string, message: string) {
 const chatPath = (agentId: string, action: string) =>
   `/v1/${encodeURIComponent(process.env.POLY_ACCOUNT_ID || "")}/${encodeURIComponent(agentId)}/chat/${action}`;
 
-export function chatCreate(agentId: string, attributes: Record<string, string>) {
-  return call<{ conversation_id: string; response: string }>(
+type ChatReply = { conversation_id: string; response: string; end_conversation?: boolean };
+
+function mockReply(conversationId: string, message?: string): ChatReply {
+  return {
+    conversation_id: conversationId,
+    response: message
+      ? `(Test mode) You said: "${message.slice(0, 200)}". The live AI agent will answer here once the chat key is connected.`
+      : "(Test mode) Hi! I'm the TalkCX shop assistant. How can I help?",
+  };
+}
+
+export function chatCreate(
+  agentId: string,
+  attributes: Record<string, string>,
+  connectorToken?: string | null,
+) {
+  if (chatIsMocked()) return Promise.resolve(mockReply(`mock-${Date.now()}`));
+  return call<ChatReply>(
     CHAT_BASE,
     "POST",
     chatPath(agentId, "create"),
     { channel: "webchat", integration_attributes: attributes },
+    chatHeaders(connectorToken),
   );
 }
 
-export function chatRespond(agentId: string, conversationId: string, message: string) {
-  return call<{
-    conversation_id: string;
-    response: string;
-    end_conversation?: boolean;
-  }>(CHAT_BASE, "POST", chatPath(agentId, "respond"), {
-    conversation_id: conversationId,
-    message,
-  });
+export function chatRespond(
+  agentId: string,
+  conversationId: string,
+  message: string,
+  connectorToken?: string | null,
+) {
+  if (chatIsMocked()) return Promise.resolve(mockReply(conversationId, message));
+  return call<ChatReply>(
+    CHAT_BASE,
+    "POST",
+    chatPath(agentId, "respond"),
+    { conversation_id: conversationId, message },
+    chatHeaders(connectorToken),
+  );
 }

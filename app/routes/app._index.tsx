@@ -35,6 +35,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     phoneRequested: row.phoneRequested,
     emailRequested: row.emailRequested,
     bookingLink: BOOKING_LINK,
+    chatTestMode: process.env.CHAT_MODE === "mock",
     themeEditorUrl: `https://admin.shopify.com/store/${handle}/themes/current/editor?context=apps&activateAppId=${process.env.SHOPIFY_API_KEY}/chat`,
   };
 };
@@ -116,6 +117,11 @@ export default function Index() {
             <s-paragraph>
               Your agent knows your policies and website, and can look up orders and products in your store.
             </s-paragraph>
+          )}
+          {data.chatTestMode && (
+            <s-banner tone="warning">
+              Chat is in test mode: the chat bubble on your store gives sample replies until the live chat connection is switched on.
+            </s-banner>
           )}
           {data.status === "failed" && (
             <s-banner tone="critical" heading="Setup did not finish">

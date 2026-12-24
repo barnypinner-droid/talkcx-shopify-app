@@ -39,11 +39,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       const created = await chatCreate(row.agentId!, {
         source: "shopify_storefront",
         shop: row.shop,
-      });
+      }, row.chatToken);
       if (!message) {
         return json({ conversationId: created.conversation_id, reply: created.response });
       }
-      const first = await chatRespond(row.agentId!, created.conversation_id, message);
+      const first = await chatRespond(row.agentId!, created.conversation_id, message, row.chatToken);
       return json({
         conversationId: created.conversation_id,
         reply: first.response,
@@ -51,7 +51,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       });
     }
     if (!message) return json({ error: "Empty message" }, 400);
-    const res = await chatRespond(row.agentId!, body.conversationId, message);
+    const res = await chatRespond(row.agentId!, body.conversationId, message, row.chatToken);
     return json({
       conversationId: res.conversation_id,
       reply: res.response,

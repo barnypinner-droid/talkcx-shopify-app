@@ -9,18 +9,28 @@ import { randomBytes } from "node:crypto";
 import prisma from "../db.server";
 import * as poly from "./polyai.server";
 import { getStoreFacts, type StoreFacts } from "./store-data.server";
+import { notifyBarny } from "./notify.server";
 
 type AdminGraphql = Parameters<typeof getStoreFacts>[0];
 
 export const MCP_SECRET_NAME = "talkcx_shopify_mcp_token";
 export const MCP_HEADER = "X-TalkCX-Token";
 
-export async function getOrCreateShopAgent(shop: string) {
+export async function getOrCreateShopAgent(shop: string, graphql?: AdminGraphql) {
   const existing = await prisma.shopAgent.findUnique({ where: { shop } });
   if (existing) return existing;
-  return prisma.shopAgent.create({
-    data: { shop, mcpToken: randomBytes(24).toString("hex") },
+  let shopName: string | null = null;
+  let contactEmail: string | null = null;
+  if (graphql) {
+    const facts = await getStoreFacts(graphql).catch(() => null);
+    shopName = facts?.name ?? null;
+    contactEmail = facts?.contactEmail ?? null;
+  }
+  const row = await prisma.shopAgent.create({
+    data: { shop, shopName, contactEmail, mcpToken: randomBytes(24).toString("hex") },
   });
+  await notifyBarny("installed", { shop, shopName, email: contactEmail });
+  return row;
 }
 
 function storeContext(facts: StoreFacts) {
@@ -78,6 +88,10 @@ export async function provisionShop(shop: string, graphql: AdminGraphql) {
   let step = "reading store details";
   try {
     const facts = await getStoreFacts(graphql);
+    await prisma.shopAgent.update({
+      where: { shop },
+      data: { shopName: facts.name, contactEmail: facts.contactEmail },
+    });
 
     let agentId = row.agentId;
     if (!agentId) {

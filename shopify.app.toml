@@ -9,7 +9,7 @@ embedded = true
 # read_orders: order status lookups (needs protected customer data approval
 #   for the customer email field before App Store submission).
 # read_products: product answers. read_legal_policies: refund/shipping policies.
-scopes = "read_orders,read_products,read_legal_policies"
+scopes = "read_orders,read_products,read_legal_policies,write_app_proxy"
 
 [auth]
 redirect_urls = ["https://example.com/auth/callback"]

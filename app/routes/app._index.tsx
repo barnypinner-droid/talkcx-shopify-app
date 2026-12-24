@@ -11,7 +11,7 @@ import { getOrCreateShopAgent, provisionShop } from "../lib/provision.server";
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session, billing, admin } = await authenticate.admin(request);
   const plan = await activePlan(billing as never);
-  let row = await getOrCreateShopAgent(session.shop);
+  let row = await getOrCreateShopAgent(session.shop, admin.graphql.bind(admin));
 
   if (plan && row.plan !== plan.key) {
     row = await prisma.shopAgent.update({

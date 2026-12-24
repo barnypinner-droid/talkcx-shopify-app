@@ -44,6 +44,7 @@ model ShopAgent {
   phoneRequested  Boolean   @default(false)
   emailRequested  Boolean   @default(false)
   widgetGreeting  String?
+  chatToken       String?   // per-agent Chat API connector token (X-TOKEN), if PolyAI issues one per agent
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 }

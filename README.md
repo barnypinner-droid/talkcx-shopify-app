@@ -62,3 +62,9 @@ data by chat, with phone and email added on an onboarding call.
   token).
 
 Built from Shopify's React Router app template.
+
+## Testing before the PolyAI chat key arrives
+
+- `npm run check:polyai` checks the PolyAI settings in `.env` (key length, account, template agent, chat key) and prints only status codes, never keys.
+- Set `CHAT_MODE=mock` in `.env` to test the storefront chat bubble and app proxy end to end with sample replies. The dashboard shows a "test mode" banner while it's on.
+- When PolyAI issues the Chat API key and connector token, put them in `POLY_CHAT_API_KEY` and `POLY_CHAT_CONNECTOR_TOKEN`, clear `CHAT_MODE`, and run `npm run check:polyai` again. If PolyAI issues a token per agent instead, save it on the store's `ShopAgent.chatToken` and it's sent as `X-TOKEN` for that store.

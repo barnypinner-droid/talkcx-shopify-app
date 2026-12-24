@@ -130,7 +130,14 @@ export async function provisionShop(shop: string, graphql: AdminGraphql) {
     await poly.mergeBranch(agentId, branchId, `Shopify setup for ${facts.myshopifyDomain}`);
 
     step = "publishing the agent";
-    await poly.publish(agentId, "live", `Shopify setup for ${facts.myshopifyDomain}`);
+    // Merging into main already deploys to live; PolyAI then answers 409
+    // DEPLOYMENTS_ALREADY_PUBLISHED, which is fine.
+    await poly
+      .publish(agentId, "live", `Shopify setup for ${facts.myshopifyDomain}`)
+      .catch((e) => {
+        if (e instanceof poly.PolyApiError && e.status === 409) return;
+        throw e;
+      });
 
     step = "adding the storefront website";
     await poly
